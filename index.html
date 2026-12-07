@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>झारखंड राशन आवंटन कैलकुलेटर — Jharkhand Ration Allotment Calculator</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:16px;color:#1a1a1a}
+label{display:block;margin:14px 0 6px;font-weight:600}
+select,input{width:100%;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:8px}
+button{margin-top:18px;width:100%;padding:12px;font-size:16px;background:#146c2e;color:#fff;border:0;border-radius:8px;cursor:pointer}
+#result{margin-top:18px;background:#f0f7f1;border:1px solid #bcd8c2;border-radius:8px;padding:14px;display:none}
+small{color:#555}
+</style>
+</head>
+<body>
+<h2>झारखंड राशन आवंटन कैलकुलेटर</h2>
+<p>अपना कार्ड प्रकार और परिवार के सदस्य चुनें — मासिक राशन हक तुरंत देखें।</p>
+<label for="type">कार्ड प्रकार (Card type)</label>
+<select id="type">
+<option value="phh">PHH — प्राथमिकता परिवार (5 kg प्रति सदस्य)</option>
+<option value="aay">AAY — अंत्योदय (35 kg प्रति परिवार)</option>
+</select>
+<label for="members">परिवार के सदस्य (Family members)</label>
+<input id="members" type="number" min="1" max="30" value="4">
+<button onclick="calc()">हिसाब लगाएं</button>
+<div id="result"></div>
+<script>
+function calc(){
+  var type=document.getElementById('type').value;
+  var n=parseInt(document.getElementById('members').value,10);
+  var r=document.getElementById('result');
+  if(!n||n<1){r.style.display='block';r.textContent='कृपया सदस्य संख्या सही डालें।';return;}
+  var kg = type==='aay' ? 35 : n*5;
+  r.style.display='block';
+  r.innerHTML = '<strong>आपका मासिक राशन हक: '+kg+' kg</strong> (गेहूं/चावल, PMGKAY के तहत मुफ्त)।<br><small>'+
+    (type==='aay' ? 'AAY परिवारों को प्रति परिवार 35 kg मिलता है।' : 'PHH में प्रति सदस्य 5 kg मिलता है — '+n+' सदस्य × 5 kg = '+kg+' kg।')+
+    '</small>';
+}
+</script>
+</body>
+</html>
