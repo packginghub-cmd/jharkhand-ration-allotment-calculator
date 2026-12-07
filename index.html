@@ -1,42 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>झारखंड राशन आवंटन कैलकुलेटर — Jharkhand Ration Allotment Calculator</title>
+<meta name="description" content="झारखंड में AAY, PHH और Green राशन कार्ड पर हर महीने कितना चावल, गेहूं, चना दाल और नमक बनता है — मुफ़्त कैलकुलेटर।">
 <style>
-body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:16px;color:#1a1a1a}
-label{display:block;margin:14px 0 6px;font-weight:600}
-select,input{width:100%;padding:10px;font-size:16px;border:1px solid #ccc;border-radius:8px}
-button{margin-top:18px;width:100%;padding:12px;font-size:16px;background:#146c2e;color:#fff;border:0;border-radius:8px;cursor:pointer}
-#result{margin-top:18px;background:#f0f7f1;border:1px solid #bcd8c2;border-radius:8px;padding:14px;display:none}
-small{color:#555}
+  body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  select, input, button { font-size: 1rem; padding: .5rem; margin-top: .25rem; width: 100%; box-sizing: border-box; }
+  button { margin-top: 1.25rem; cursor: pointer; }
+  #result { margin-top: 1.5rem; border: 1px solid #ccc; border-radius: 8px; padding: 1rem; display: none; }
+  #result table { width: 100%; border-collapse: collapse; }
+  #result td { padding: .3rem 0; border-bottom: 1px solid #eee; }
+  .note { font-size: .9rem; color: #555; margin-top: 1.5rem; }
 </style>
 </head>
 <body>
-<h2>झारखंड राशन आवंटन कैलकुलेटर</h2>
-<p>अपना कार्ड प्रकार और परिवार के सदस्य चुनें — मासिक राशन हक तुरंत देखें।</p>
-<label for="type">कार्ड प्रकार (Card type)</label>
-<select id="type">
-<option value="phh">PHH — प्राथमिकता परिवार (5 kg प्रति सदस्य)</option>
-<option value="aay">AAY — अंत्योदय (35 kg प्रति परिवार)</option>
+<h1>झारखंड राशन आवंटन कैलकुलेटर</h1>
+<p>अपना कार्ड और परिवार के सदस्यों की संख्या चुनें — हर महीने बनने वाला राशन तुरंत दिखेगा।</p>
+
+<label for="card">राशन कार्ड का प्रकार</label>
+<select id="card">
+  <option value="PHH">PHH (गुलाबी कार्ड)</option>
+  <option value="AAY">AAY (पीला कार्ड)</option>
+  <option value="GREEN">Green कार्ड (JSFSS)</option>
 </select>
-<label for="members">परिवार के सदस्य (Family members)</label>
+
+<label for="members">कार्ड पर सदस्यों की संख्या</label>
 <input id="members" type="number" min="1" max="30" value="4">
-<button onclick="calc()">हिसाब लगाएं</button>
-<div id="result"></div>
+
+<button id="calc" type="button">हिसाब लगाएं</button>
+
+<div id="result" aria-live="polite"></div>
+
+<p class="note">
+  आंकड़े DFCA झारखंड के official FAQ पर आधारित हैं (11 नवंबर 2026 को verify)।
+  पूरा तरीका — इस महीने का वितरण खुला है या नहीं, ज़िले की रिपोर्ट कैसे पढ़ें,
+  और कम राशन मिले तो शिकायत कहां करें — इस गाइड में है:
+  <a href="https://aaharguide.com/jharkhand/ration-card/allotment/">झारखंड राशन आवंटन गाइड (AaharGuide)</a>।
+  यह एक स्वतंत्र community tool है, सरकारी सेवा नहीं। अंतिम पुष्टि हमेशा
+  aahar.jharkhand.gov.in पर करें।
+</p>
+
+<script src="calculator.js"></script>
 <script>
-function calc(){
-  var type=document.getElementById('type').value;
-  var n=parseInt(document.getElementById('members').value,10);
-  var r=document.getElementById('result');
-  if(!n||n<1){r.style.display='block';r.textContent='कृपया सदस्य संख्या सही डालें।';return;}
-  var kg = type==='aay' ? 35 : n*5;
-  r.style.display='block';
-  r.innerHTML = '<strong>आपका मासिक राशन हक: '+kg+' kg</strong> (गेहूं/चावल, PMGKAY के तहत मुफ्त)।<br><small>'+
-    (type==='aay' ? 'AAY परिवारों को प्रति परिवार 35 kg मिलता है।' : 'PHH में प्रति सदस्य 5 kg मिलता है — '+n+' सदस्य × 5 kg = '+kg+' kg।')+
-    '</small>';
-}
+  document.getElementById("calc").addEventListener("click", function () {
+    var card = document.getElementById("card").value;
+    var members = parseInt(document.getElementById("members").value, 10);
+    var box = document.getElementById("result");
+    try {
+      var r = window.JharkhandRationCalculator.calculateAllotment(card, members);
+      var rows = [
+        ["चावल (Rice)", r.riceKg + " kg"],
+        ["गेहूं (Wheat)", r.wheatKg + " kg"],
+        ["कुल अनाज", r.totalGrainKg + " kg"],
+        ["चना दाल", r.chanaDalKg + " kg"],
+        ["नमक", r.saltKg + " kg"]
+      ];
+      if (r.sugarKg > 0) rows.push(["चीनी (रियायती दर पर)", r.sugarKg + " kg"]);
+      box.innerHTML = "<table>" + rows.map(function (row) {
+        return "<tr><td>" + row[0] + "</td><td><strong>" + row[1] + "</strong></td></tr>";
+      }).join("") + "</table><p>अनाज मुफ़्त है (PMGKAY)। दुकान पर पूरा हक़ मांगें।</p>";
+      box.style.display = "block";
+    } catch (e) {
+      box.innerHTML = "<p>कृपया सदस्यों की संख्या 1 से 30 के बीच सही डालें।</p>";
+      box.style.display = "block";
+    }
+  });
 </script>
 </body>
 </html>
